@@ -12,6 +12,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STEMS = ("voice", "music", "fx")
+# Your own categories and suggestions, shared by every video.
+TAGS = os.environ.get("YAPCUT_TAGS") or os.path.expanduser("~/.yapcut-tags.json")
 
 cli = argparse.ArgumentParser(description="Leave timestamped notes on a video.")
 cli.add_argument("path", help="a video, or a folder with review/data.json")
@@ -52,11 +54,11 @@ def load():
         return json.load(f)
 
 
-def save(notes):
-    tmp = notes_path + ".tmp"
+def write(name, value):
+    tmp = name + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(sorted(notes, key=lambda n: n["start"]), f, indent=1, ensure_ascii=False)
-    os.replace(tmp, notes_path)
+        json.dump(value, f, indent=1, ensure_ascii=False)
+    os.replace(tmp, name)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -99,6 +101,12 @@ class Handler(BaseHTTPRequestHandler):
                 except ValueError:
                     return self.send_error(500, "The notes file is not valid JSON")
             return self.reply(json.dumps(notes).encode())
+        if url == "/tags":
+            try:
+                with open(TAGS, encoding="utf-8") as f:
+                    return self.reply(json.dumps(json.load(f)).encode())
+            except (OSError, ValueError):
+                return self.reply(b"null")
         if url in files and os.path.exists(files[url]):
             return self.send_file(files[url])
         self.send_error(404)
@@ -145,6 +153,12 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             note = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)))
+            if self.path == "/tags":
+                if not isinstance(note, list):
+                    raise ValueError
+                with lock:
+                    write(TAGS, note)
+                return self.reply(b'{"ok": true}')
             key = str(note["id"])
             if self.path == "/notes":
                 note["start"] = float(note["start"])
@@ -161,7 +175,7 @@ class Handler(BaseHTTPRequestHandler):
             notes = [n for n in notes if n["id"] != key]
             if self.path == "/notes":
                 notes.append({**old, **note})
-            save(notes)
+            write(notes_path, sorted(notes, key=lambda n: n["start"]))
         self.reply(b'{"ok": true}')
 
 

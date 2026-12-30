@@ -11,12 +11,13 @@ It's free, there is no account, and your video is never uploaded. It opens insid
 ## What it does
 
 - Press **N** to add a note at this moment, or drag across the timeline to mark a part.
-- Press **D** to draw on the picture.
+- Press **D** to draw on the picture, **B** for a box or **C** for a circle.
 - Loop a part, slow it down, and move frame by frame.
 - Add an SRT or VTT file to see the words under the sound, and to attach the spoken line to each note.
+- Sort notes by category and use ready-made suggestions. Press **+** to add, rename or remove your own.
 - Copy all notes as text, or download them as a file that someone else can open on the same video.
 
-Press **?** in the app for all the shortcuts.
+Press **?** in the app to show or hide the controls.
 
 Notes are saved in your browser. Clearing the browser's data deletes them, so download the notes file if you need to keep them.
 
@@ -47,6 +48,8 @@ Notes go to `my-video.mp4.notes.json`:
 ]
 ```
 
+Your own categories and suggestions are kept in `~/.yapcut-tags.json`, so every video shares them.
+
 Times are in seconds. After making a change, the AI can set `status` to `fixed` and add a `reply`. The page shows both within a few seconds, and you mark the note as done.
 
 <details>
@@ -71,3 +74,5 @@ Whatever your browser can play: MP4 (H.264) and WebM work nearly everywhere. Fil
 ## Licence
 
 [MIT](LICENSE). Use it, change it, share it.
+
+The logo is powered by [Paper Shaders](https://shaders.paper.design) ([Apache-2.0](logo/LICENSE-paper-shaders.txt)), with letters from the Anton font.
